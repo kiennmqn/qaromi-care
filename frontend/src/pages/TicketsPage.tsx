@@ -108,6 +108,8 @@ interface TicketsResponse {
     qaromiCount: number;
     tickets: Ticket[];
 }
+interface TicketEvent { id:number; actorName:string; eventType:string; details:string; createdAt:string; }
+interface TicketAttachment { id:number; originalName:string; mimeType:string; caption:string; uploaderName:string; createdAt:string; url:string; }
 
 interface AddForm {
     ticketType: TicketType;
@@ -244,6 +246,8 @@ export default function TicketsPage({ user }: Props) {
 
     const [modal, setModal] = useState<ModalType>(null);
     const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
+    const [ticketEvents, setTicketEvents] = useState<TicketEvent[]>([]);
+    const [ticketAttachments, setTicketAttachments] = useState<TicketAttachment[]>([]);
 
     const [addForm, setAddForm] = useState<AddForm>(() => createAddForm(activeTab));
     const [referrerSearch, setReferrerSearch] = useState('');
@@ -269,6 +273,36 @@ export default function TicketsPage({ user }: Props) {
     const canCreate = meta?.canCreate ?? [1, 2, 3, 4].includes(user.role);
     const canOperate = meta?.canOperate ?? [1, 2, 3].includes(user.role);
     const isEmployeeUser = user.role === 4;
+
+    useEffect(() => {
+        if (modal !== 'detail' || !selectedTicket) return;
+        Promise.all([
+            fetch(`/api/operations/tickets/${selectedTicket.id}/timeline`, { credentials:'include' }).then(r=>r.json()),
+            fetch(`/api/ticket-assets/ticket/${selectedTicket.id}`, { credentials:'include' }).then(r=>r.json())
+        ]).then(([events,assets])=>{setTicketEvents(events.events||[]);setTicketAttachments(assets.attachments||[])}).catch(()=>{setTicketEvents([]);setTicketAttachments([])});
+    }, [modal, selectedTicket]);
+
+    async function uploadTicketAttachment(file: File) {
+        if (!selectedTicket) return;
+        const uploadFile=file.type.startsWith('image/')?await compressBrowserImage(file):file;
+        const form=new FormData();form.append('file',uploadFile);
+        const response=await fetch(`/api/ticket-assets/ticket/${selectedTicket.id}`,{method:'POST',credentials:'include',body:form});
+        const result=await response.json();if(!response.ok)throw new Error(result.message||'Không tải được tệp');
+        const assets=await fetch(`/api/ticket-assets/ticket/${selectedTicket.id}`,{credentials:'include'}).then(r=>r.json());setTicketAttachments(assets.attachments||[]);
+    }
+
+    async function deleteTicketAttachment(attachment: TicketAttachment) {
+        if (!selectedTicket || !window.confirm(`Xóa ảnh/chứng từ “${attachment.originalName}”?\nThao tác này không thể hoàn tác.`)) return;
+        setBusy(true); setError('');
+        try {
+            const response=await fetch(`/api/ticket-assets/file/${attachment.id}`,{method:'DELETE',credentials:'include'});
+            const result=await response.json().catch(()=>({}));
+            if(!response.ok||result.success===false)throw new Error(result.message||'Không thể xóa ảnh/chứng từ');
+            setTicketAttachments(items=>items.filter(item=>item.id!==attachment.id));
+            setSuccess(result.message||'Đã xóa ảnh/chứng từ');
+        } catch(error) { setError(error instanceof Error?error.message:'Không thể xóa ảnh/chứng từ'); }
+        finally { setBusy(false); }
+    }
 
     const visibleTickets = useMemo(
         () => tickets.filter(ticket => ticket.ticketType === activeTab),
@@ -510,6 +544,29 @@ export default function TicketsPage({ user }: Props) {
         setModal('edit');
     }
 
+    async function openDetailModal(ticket: Ticket) {
+        setBusy(true);
+        setError('');
+
+        try {
+            const response = await fetch(`/api/tickets/${ticket.id}`, { credentials: 'include' });
+            const result = await response.json().catch(() => ({}));
+
+            if (!response.ok || result.success === false) {
+                throw new Error(result.message || 'Không thể xem chi tiết Ticket');
+            }
+
+            setSelectedTicket(result.ticket as Ticket);
+            setTicketEvents([]);
+            setTicketAttachments([]);
+            setModal('detail');
+        } catch (error) {
+            setError(error instanceof Error ? error.message : 'Không thể xem chi tiết Ticket');
+        } finally {
+            setBusy(false);
+        }
+    }
+
     async function handleEdit(event: FormEvent) {
         event.preventDefault();
 
@@ -723,7 +780,7 @@ export default function TicketsPage({ user }: Props) {
     function renderActions(ticket: Ticket) {
         if (!canOperate) {
             return (
-                <button type="button" className="action-btn edit" onClick={() => { setSelectedTicket(ticket); setModal('detail'); }}>
+                <button type="button" className="action-btn edit" onClick={() => void openDetailModal(ticket)} disabled={busy}>
                     <i className="fa-solid fa-eye"></i> Xem chi tiết
                 </button>
             );
@@ -732,6 +789,16 @@ export default function TicketsPage({ user }: Props) {
         if (ticket.status === 'CANCEL_REQ' && isManager) {
             return (
                 <div className="action-buttons">
+                    <button
+                        type="button"
+                        className="action-btn edit"
+                        onClick={() => void openDetailModal(ticket)}
+                        disabled={busy}
+                    >
+                        <i className="fa-solid fa-eye"></i>
+                        Xem chi tiết
+                    </button>
+
                     <div className="cancel-reason">
                         <strong>Lý do hủy:</strong> {ticket.cancelReason || 'Không rõ'}
                     </div>
@@ -777,6 +844,16 @@ export default function TicketsPage({ user }: Props) {
 
         return (
             <div className="action-buttons">
+                <button
+                    type="button"
+                    className="action-btn edit"
+                    onClick={() => void openDetailModal(ticket)}
+                    disabled={busy}
+                >
+                    <i className="fa-solid fa-eye"></i>
+                    Xem chi tiết
+                </button>
+
                 {canEdit(ticket) ? (
                     <button
                         type="button"
@@ -1111,6 +1188,8 @@ export default function TicketsPage({ user }: Props) {
                             {selectedTicket.settledAt && <div><strong>Đối soát lúc</strong><span>{selectedTicket.settledAt}</span></div>}
                         </>}
                     </div>
+                    <section className="ticket-phase3-section"><h4>Ảnh và chứng từ</h4><div className="ticket-asset-grid">{ticketAttachments.map(a=><article key={a.id}><a href={a.url} target="_blank" rel="noreferrer">{a.mimeType.startsWith('image/')?<img src={a.url} alt={a.caption||a.originalName}/>:<span className="ticket-pdf">PDF</span>}<small>{a.originalName}</small></a><button type="button" className="ticket-asset-delete" onClick={()=>void deleteTicketAttachment(a)} disabled={busy} title="Xóa ảnh/chứng từ"><i className="fa-solid fa-trash"></i> Xóa</button></article>)}</div>{ticketAttachments.length===0&&<p>Chưa có ảnh hoặc chứng từ.</p>}<label className="ticket-upload">＋ Đính kèm ảnh/PDF<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>{const file=e.target.files?.[0];if(file)void uploadTicketAttachment(file).catch(err=>setError(err.message));e.currentTarget.value='' }}/></label></section>
+                    <section className="ticket-phase3-section"><h4>Timeline thay đổi</h4><div className="ticket-event-list">{ticketEvents.map(e=><article key={e.id}><i></i><div><strong>{eventLabel(e.eventType)}</strong><small>{e.actorName||'Hệ thống'} · {new Date(e.createdAt).toLocaleString('vi-VN')}</small>{e.details&&<p>{e.details}</p>}</div></article>)}</div>{ticketEvents.length===0&&<p>Chưa có lịch sử chi tiết.</p>}</section>
                 </Modal>
             )}
 
@@ -1746,3 +1825,6 @@ export default function TicketsPage({ user }: Props) {
         </div>
     );
 }
+
+function eventLabel(value:string){return({TICKET_CREATED:'Khởi tạo Ticket',TICKET_UPDATED:'Cập nhật thông tin',STATUS_CHANGED:'Đổi trạng thái',TICKET_COMPLETED:'Hoàn thành Ticket',CANCEL_REQUESTED:'Yêu cầu hủy',CANCEL_APPROVED:'Duyệt hủy',CANCEL_REJECTED:'Từ chối hủy',DELIVERY_RECEIVED:'Người giao nhận hàng',DELIVERY_COMPLETED:'Đã giao khách',ATTACHMENT_ADDED:'Thêm ảnh/chứng từ',ATTACHMENT_DELETED:'Xóa ảnh/chứng từ'} as Record<string,string>)[value]||value}
+async function compressBrowserImage(file:File){const bitmap=await createImageBitmap(file);const scale=Math.min(1,1600/bitmap.width);const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);canvas.getContext('2d')!.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Không thể nén ảnh')),'image/jpeg',.7));return new File([blob],`${file.name.replace(/\.[^.]+$/,'')}.jpg`,{type:'image/jpeg',lastModified:Date.now()})}

@@ -34,6 +34,7 @@ export default function DashboardPage({ onOpenTickets }: Props) {
     const [data, setData] = useState<DashboardResponse | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [overdue, setOverdue] = useState<Array<{ticketId:number;customerName:string;executorName:string;kind:string}>>([]);
 
     const now = new Date();
     const yearLabel = now.getFullYear();
@@ -41,6 +42,7 @@ export default function DashboardPage({ onOpenTickets }: Props) {
 
     useEffect(() => {
         loadDashboard();
+        fetch('/api/operations/overdue',{credentials:'include'}).then(r=>r.json()).then(r=>setOverdue(r.alerts||[])).catch(()=>setOverdue([]));
     }, []);
 
     async function loadDashboard() {
@@ -92,6 +94,7 @@ export default function DashboardPage({ onOpenTickets }: Props) {
             </div>
 
             {error && <div className="error-message">{error}</div>}
+            {overdue.length>0&&<section className="overdue-panel"><div><strong><i className="fa-solid fa-triangle-exclamation"></i> Cảnh báo quá hạn</strong><span>{overdue.length} Ticket cần kiểm tra</span></div><div className="overdue-items">{overdue.slice(0,6).map(x=><button key={x.ticketId} onClick={onOpenTickets}><b>#{x.ticketId}</b> {x.customerName}<small>{x.kind==='DELIVERY_OVERDUE'?'Giao hàng quá hạn':x.kind==='SETTLEMENT_OVERDUE'?'Chờ đối soát quá hạn':'Chưa liên hệ quá hạn'}</small></button>)}</div></section>}
 
             {loading && !data ? (
                 <div className="page-loading">

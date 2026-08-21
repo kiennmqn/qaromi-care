@@ -23,6 +23,10 @@ interface TicketResponse {
     success: boolean; message?: string; scope: 'employee' | 'department'; targetId: number | null;
     fromDate: string; toDate: string; status: StatusFilter; selectedName: string; stats: TicketStats; tickets: PublicTicket[];
 }
+interface TicketAttachment {
+    id: number; originalName: string; mimeType: string; caption: string;
+    uploaderName: string; createdAt: string; url: string;
+}
 
 interface TransportEmployee { employeeId: number; fullName: string; departmentId: number | null; departmentName: string; productCount: number; totalFee: number; }
 interface TransportDepartment { departmentId: number; departmentName: string; employeeCount: number; productCount: number; totalFee: number; }
@@ -79,6 +83,9 @@ export default function PublicLookupPage({ isAuthenticated, onBack }: Props) {
     const [ticketData, setTicketData] = useState<TicketResponse | null>(null);
     const [ticketLoading, setTicketLoading] = useState(false);
     const [detailTicket, setDetailTicket] = useState<PublicTicket | null>(null);
+    const [detailAttachments, setDetailAttachments] = useState<TicketAttachment[]>([]);
+    const [detailAttachmentsLoading, setDetailAttachmentsLoading] = useState(false);
+    const [detailAttachmentsError, setDetailAttachmentsError] = useState('');
 
     const [transportFromDate, setTransportFromDate] = useState(range.from);
     const [transportToDate, setTransportToDate] = useState(range.to);
@@ -105,12 +112,46 @@ export default function PublicLookupPage({ isAuthenticated, onBack }: Props) {
         if (first) setCumulativeDepartmentId(String(first));
     }, [meta, cumulativeDepartmentId]);
     useEffect(() => { if (meta && !cumulativeData) loadCumulative(); }, [meta]);
+    useEffect(() => {
+        let cancelled = false;
+        setDetailAttachments([]);
+        setDetailAttachmentsError('');
+
+        if (!detailTicket) return;
+        if (!isAuthenticated) {
+            setDetailAttachmentsError('Đăng nhập để xem ảnh và chứng từ của đơn hàng.');
+            return;
+        }
+
+        setDetailAttachmentsLoading(true);
+        fetchJson<{ success: boolean; attachments: TicketAttachment[] }>(`/api/ticket-assets/ticket/${detailTicket.id}`)
+            .then(result => { if (!cancelled) setDetailAttachments(result.attachments || []); })
+            .catch(error => {
+                if (!cancelled) setDetailAttachmentsError(error instanceof Error ? error.message : 'Không thể tải ảnh và chứng từ');
+            })
+            .finally(() => { if (!cancelled) setDetailAttachmentsLoading(false); });
+
+        return () => { cancelled = true; };
+    }, [detailTicket, isAuthenticated]);
 
     async function fetchJson<T>(url: string): Promise<T> {
         const response = await fetch(url, { credentials: 'include' });
         const result = await response.json();
         if (!response.ok || result.success === false) throw new Error(result.message || 'Không thể tải dữ liệu');
         return result;
+    }
+
+    async function deleteDetailAttachment(attachment: TicketAttachment) {
+        if (!window.confirm(`Xóa ảnh/chứng từ “${attachment.originalName}”?\nThao tác này không thể hoàn tác.`)) return;
+        setDetailAttachmentsError('');
+        try {
+            const response=await fetch(`/api/ticket-assets/file/${attachment.id}`,{method:'DELETE',credentials:'include'});
+            const result=await response.json().catch(()=>({}));
+            if(!response.ok||result.success===false)throw new Error(result.message||'Không thể xóa ảnh/chứng từ');
+            setDetailAttachments(items=>items.filter(item=>item.id!==attachment.id));
+        } catch(error) {
+            setDetailAttachmentsError(error instanceof Error?error.message:'Không thể xóa ảnh/chứng từ');
+        }
     }
 
     async function loadMeta() {
@@ -308,6 +349,7 @@ export default function PublicLookupPage({ isAuthenticated, onBack }: Props) {
 
         {detailTicket&&<div className="public-modal-layer" onMouseDown={()=>setDetailTicket(null)}><div className="public-modal-card" onMouseDown={e=>e.stopPropagation()}><div className="public-modal-header"><h3><i className="fa-solid fa-circle-info"></i>Chi tiết Đơn hàng #{detailTicket.id}</h3><button onClick={()=>setDetailTicket(null)}><i className="fa-solid fa-xmark"></i></button></div><div className="public-detail-list">
             <div><strong>Ngày tạo</strong><span>{formatDate(detailTicket.receivedDate)}</span></div>{detailTicket.referrerName&&<div><strong>Người GT</strong><span>{detailTicket.referrerName}</span></div>}<div><strong>Khách hàng</strong><span>{detailTicket.customerName}<small>{maskPublicPhone(detailTicket.customerPhone)||'Không rõ'}</small></span></div><div><strong>Đơn vị TH</strong><span>{detailTicket.executorDepartmentName}</span></div><div><strong>Loại đơn</strong><span>{detailTicket.ticketType==='QAROMI'?`Nước: ${detailTicket.productName} (SL: ${detailTicket.quantity} ${detailTicket.productUnit})`:`Dịch vụ: ${detailTicket.serviceName}`}</span></div><div><strong>Trạng thái</strong><span>{getStatusLabel(detailTicket.status)}</span></div><div><strong>Doanh thu</strong><span className="public-revenue-text">{detailTicket.status==='COMPLETED'?formatCurrency(detailTicket.revenue):'-'}</span></div><div><strong>Ghi chú</strong><span>{detailTicket.notes||'Không có ghi chú'}</span></div>
+            <section className="public-ticket-assets"><h4><i className="fa-solid fa-images"></i>Ảnh và chứng từ</h4>{detailAttachmentsLoading?<p><i className="fa-solid fa-spinner fa-spin"></i> Đang tải ảnh...</p>:<>{detailAttachmentsError&&<p className="error">{detailAttachmentsError}</p>}{detailAttachments.length?<div className="public-ticket-asset-grid">{detailAttachments.map(asset=><article key={asset.id}><a href={asset.url} target="_blank" rel="noreferrer" title={asset.caption||asset.originalName}>{asset.mimeType.startsWith('image/')?<img src={asset.url} alt={asset.caption||asset.originalName}/>:<span className="public-ticket-pdf"><i className="fa-solid fa-file-pdf"></i>PDF</span>}<small>{asset.originalName}</small>{asset.uploaderName&&<em>{asset.uploaderName}</em>}</a><button type="button" onClick={()=>void deleteDetailAttachment(asset)}><i className="fa-solid fa-trash"></i> Xóa</button></article>)}</div>:!detailAttachmentsError&&<p>Chưa có ảnh hoặc chứng từ.</p>}</>}</section>
         </div><div className="public-modal-footer"><button onClick={()=>setDetailTicket(null)}>Đóng</button></div></div></div>}
     </div>;
 }

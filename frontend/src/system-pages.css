@@ -616,3 +616,4 @@
         max-height: 32dvh;
     }
 }
+.setting-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 10px;border:1px solid #cbd5df;border-radius:7px;color:#566579;background:#f5f7f9;text-align:left;cursor:pointer}.setting-toggle span{min-width:42px;padding:5px 7px;border-radius:999px;color:#fff;background:#7b8795;text-align:center;font-size:10px;font-weight:900}.setting-toggle strong{font-size:11px}.setting-toggle.enabled{border-color:#48a878;background:#edf9f2}.setting-toggle.enabled span{background:#198754}.setting-toggle.enabled strong{color:#14663a}

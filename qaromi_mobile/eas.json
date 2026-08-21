@@ -14,7 +14,11 @@
       }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://care.qaromi.com",
+        "EXPO_PUBLIC_PUBLIC_LOOKUP_URL": "https://care.qaromi.com/#public-lookup"
+      }
     }
   }
 }

@@ -129,6 +129,12 @@ router.put('/', requireAuth, async (req, res) => {
                 }
             }
 
+            if (key === 'ticket_completion_photo_required') {
+                if (!['0', '1'].includes(value)) {
+                    throw new Error('Cấu hình bắt buộc ảnh chỉ nhận giá trị Bật hoặc Tắt');
+                }
+            }
+
             const old = existing.get(key)!;
 
             if (old.value !== value) {
