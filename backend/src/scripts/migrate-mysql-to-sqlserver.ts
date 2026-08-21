@@ -15,7 +15,11 @@ const tables: TableSpec[] = [
   { name: 'department_plans', columns: ['id', 'department_id', 'plan_month', 'plan_year', 'plan_type', 'target_revenue'] },
   { name: 'system_settings', columns: ['id', 'setting_key', 'setting_value', 'setting_name'] },
   { name: 'system_logs', columns: ['id', 'user_id', 'user_name', 'module', 'action_details', 'created_at'] },
-  { name: 'mobile_refresh_tokens', columns: ['id', 'user_id', 'token_hash', 'device_name', 'expires_at', 'revoked_at', 'last_used_at', 'created_at'] }
+  { name: 'mobile_refresh_tokens', columns: ['id', 'user_id', 'token_hash', 'device_name', 'expires_at', 'revoked_at', 'last_used_at', 'created_at'] },
+  { name: 'ticket_events', columns: ['id', 'ticket_id', 'actor_user_id', 'actor_name', 'event_type', 'old_value', 'new_value', 'details', 'created_at'] },
+  { name: 'notifications', columns: ['id', 'user_id', 'ticket_id', 'notification_type', 'title', 'body', 'read_at', 'created_at'] },
+  { name: 'mobile_push_tokens', columns: ['id', 'user_id', 'expo_push_token', 'device_name', 'platform', 'active', 'last_seen_at', 'created_at'] },
+  { name: 'ticket_attachments', columns: ['id', 'ticket_id', 'uploaded_by_user_id', 'original_name', 'stored_name', 'mime_type', 'file_size', 'caption', 'created_at'] }
 ];
 
 function env(name: string, fallback = '') {

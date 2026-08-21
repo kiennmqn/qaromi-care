@@ -133,6 +133,16 @@ export default function SettingsPage() {
     }
 
     function renderSettingValue(setting: Setting) {
+        if (setting.key === 'ticket_completion_photo_required') {
+            const enabled = (values[setting.key] ?? setting.value) === '1';
+            return (
+                <button type="button" className={`setting-toggle ${enabled ? 'enabled' : ''}`} onClick={() => updateValue(setting.key, enabled ? '0' : '1')}>
+                    <span>{enabled ? 'BẬT' : 'TẮT'}</span>
+                    <strong>{enabled ? 'Bắt buộc ảnh/chứng từ trước khi hoàn thành' : 'Ảnh/chứng từ không bắt buộc'}</strong>
+                </button>
+            );
+        }
+
         if (setting.key === 'default_deliverer_id') {
             return (
                 <div className="setting-employee-picker">

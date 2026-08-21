@@ -3,6 +3,8 @@ import type { Request, Response } from 'express';
 import type { RowDataPacket } from 'mysql2';
 import { db } from '../config/database.js';
 import { requireAuth } from '../middleware/auth.js';
+import { recordTicketEvent, notifyTicketStakeholders } from '../services/ticket-activity.service.js';
+import { canCompleteWithAttachments } from '../domain/ticket-policy.js';
 
 const router = Router();
 const allowedStatuses = ['PENDING', 'HANDED_OVER', 'DELIVERED', 'SETTLED'];
@@ -102,17 +104,38 @@ router.post('/:id/receive', requireAuth, async (req: Request, res: Response) => 
         SET delivery_status='HANDED_OVER', handed_over_at=COALESCE(handed_over_at,NOW())
         WHERE id=? AND deliverer_emp_id=? AND delivery_status='PENDING'`, [id, empId]);
     if (!result.affectedRows) return res.status(409).json({ success: false, message: 'Đơn không còn ở trạng thái chờ nhận hàng' });
+    const [rows] = await db.execute<RowDataPacket[]>('SELECT ticket_id FROM ticket_deliveries WHERE id=? LIMIT 1', [id]);
+    const ticketId = Number(rows[0]?.ticket_id || 0);
+    if (ticketId) {
+        await recordTicketEvent(ticketId, { id: req.authUser!.id, fullName: req.authUser!.fullName }, 'DELIVERY_RECEIVED', { deliveryStatus: 'PENDING' }, { deliveryStatus: 'HANDED_OVER' }, 'Người giao đã nhận hàng');
+        void notifyTicketStakeholders(ticketId, req.authUser!.id, 'DELIVERY_RECEIVED', `Ticket #${ticketId}: đã nhận hàng`, 'Người giao đang vận chuyển đến khách').catch(() => undefined);
+    }
     return res.json({ success: true, message: 'Đã xác nhận nhận hàng' });
 });
 
 router.post('/:id/deliver', requireAuth, async (req: Request, res: Response) => {
     const id = positiveId(req.params.id); const empId = employeeId(req);
     if (!id || !empId) return res.status(400).json({ success: false, message: 'Dữ liệu không hợp lệ' });
+    const [deliveryRows] = await db.execute<RowDataPacket[]>('SELECT ticket_id FROM ticket_deliveries WHERE id=? AND deliverer_emp_id=? AND delivery_status=\'HANDED_OVER\' LIMIT 1', [id, empId]);
+    const ticketId = Number(deliveryRows[0]?.ticket_id || 0);
+    if (!ticketId) return res.status(409).json({ success: false, message: 'Phải xác nhận nhận hàng trước khi xác nhận đã giao khách' });
+    const [settingRows] = await db.execute<RowDataPacket[]>("SELECT setting_value FROM system_settings WHERE setting_key='ticket_completion_photo_required' LIMIT 1");
+    const photoRequired = String(settingRows[0]?.setting_value || '0') === '1';
+    if (photoRequired) {
+        const [attachmentRows] = await db.execute<RowDataPacket[]>('SELECT id FROM ticket_attachments WHERE ticket_id=? LIMIT 1', [ticketId]);
+        if (!canCompleteWithAttachments(true, attachmentRows.length)) {
+            return res.status(422).json({ success: false, code: 'PHOTO_REQUIRED', message: 'Phải chụp hoặc tải lên ít nhất một ảnh/chứng từ trước khi xác nhận đã giao khách' });
+        }
+    }
     const note = String(req.body?.deliveryNote || '').trim().substring(0, 1000);
     const [result]: any = await db.execute(`UPDATE ticket_deliveries
         SET delivery_status='DELIVERED', delivered_at=COALESCE(delivered_at,NOW()), delivery_note=?
         WHERE id=? AND deliverer_emp_id=? AND delivery_status='HANDED_OVER'`, [note, id, empId]);
     if (!result.affectedRows) return res.status(409).json({ success: false, message: 'Phải xác nhận nhận hàng trước khi xác nhận đã giao khách' });
+    if (ticketId) {
+        await recordTicketEvent(ticketId, { id: req.authUser!.id, fullName: req.authUser!.fullName }, 'DELIVERY_COMPLETED', { deliveryStatus: 'HANDED_OVER' }, { deliveryStatus: 'DELIVERED', note }, 'Đã giao khách, chờ đơn vị đối soát');
+        void notifyTicketStakeholders(ticketId, req.authUser!.id, 'DELIVERY_COMPLETED', `Ticket #${ticketId}: đã giao khách`, note || 'Đang chờ đơn vị đối soát').catch(() => undefined);
+    }
     return res.json({ success: true, message: 'Đã xác nhận giao khách; đang chờ đơn vị đối soát' });
 });
 

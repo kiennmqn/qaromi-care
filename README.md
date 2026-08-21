@@ -29,7 +29,9 @@ qaromi-care/
 │  └─ assets/                Icon, adaptive icon, logo
 ├─ sql/
 │  ├─ mysql/001_schema.sql
+│  ├─ mysql/002_phase3_operations.sql
 │  ├─ sqlserver/001_schema.sql
+│  ├─ sqlserver/002_phase3_operations.sql
 │  └─ phase2_employee_delivery.sql
 ├─ docs/                     Tài liệu database, tính năng và triển khai
 └─ ecosystem.config.cjs      Cấu hình PM2 tham khảo
@@ -52,7 +54,7 @@ cd qaromi-care
 git checkout main
 ```
 
-1. Chạy `sql/mysql/001_schema.sql` bằng tài khoản quản trị database.
+1. Cài mới: chạy lần lượt `sql/mysql/001_schema.sql` và `sql/mysql/002_phase3_operations.sql`. Nâng cấp hệ thống hiện có: chỉ chạy file `002_phase3_operations.sql`.
 2. Tạo tài khoản database chỉ có quyền trên `qaromi_system`.
 3. Cấu hình backend:
 
@@ -90,9 +92,27 @@ npm install
 npm run build
 ```
 
-Chạy `sql/sqlserver/001_schema.sql` trong SSMS/sqlcmd, sau đó cấu hình `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_ENCRYPT` và `DB_TRUST_SERVER_CERTIFICATE`. Xem [hướng dẫn SQL Server](docs/DEPLOY_SQLSERVER.md).
+Chạy lần lượt `sql/sqlserver/001_schema.sql` và `sql/sqlserver/002_phase3_operations.sql` trong SSMS/sqlcmd, sau đó cấu hình `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_ENCRYPT` và `DB_TRUST_SERVER_CERTIFICATE`. Xem [hướng dẫn SQL Server](docs/DEPLOY_SQLSERVER.md).
+
+## Nâng cấp Phase 3
+
+Phase 3 bổ sung timeline bất biến của Ticket, cảnh báo quá hạn, thông báo đẩy, phân trang/tìm kiếm API, ảnh/chứng từ và cache/chờ đồng bộ khi mạng yếu. Hướng dẫn vận hành, biến môi trường và quy trình build lại APK nằm tại [docs/PHASE3_OPERATIONS.md](docs/PHASE3_OPERATIONS.md).
 
 Khi chuyển hệ thống đang có dữ liệu, nhánh này kèm lệnh `npm run migrate:mysql-to-sqlserver`. Công cụ chỉ nhận SQL Server đích rỗng, giữ nguyên ID, chạy transaction theo bảng và kiểm tra số dòng; xem quy trình cut-over/rollback trong tài liệu SQL Server.
+
+### Các chức năng của bản phát hành hiện tại
+
+- Web Quản lý đơn hàng luôn có nút **Xem chi tiết**, hiển thị trạng thái xử lý, vận chuyển, doanh thu, timeline, ảnh và chứng từ.
+- Quyền xem chi tiết/ảnh: Administrator và Manager xem toàn hệ thống; Unit User xem Ticket của đơn vị thực hiện; Employee User xem Ticket mình tạo hoặc được giao vận chuyển.
+- Người có quyền xem Ticket cũng có thể xóa ảnh/chứng từ. Khi xóa, hệ thống xóa cả bản ghi và file vật lý, đồng thời ghi sự kiện vào timeline.
+- Tra cứu chung trên web hiển thị ảnh/chứng từ trong popup chi tiết cho tài khoản đã đăng nhập và có quyền; chế độ công khai không làm lộ file nội bộ.
+- Mobile nén ảnh JPEG trước khi tải lên, chiều rộng tối đa 1600 px; ảnh không bắt buộc theo mặc định.
+- Khi người giao bấm **Xác nhận đã giao khách**, app mở popup chụp ảnh/chọn thư viện. Nếu `ticket_completion_photo_required=1`, nút bỏ qua bị khóa và backend chỉ chuyển sang `DELIVERED` khi Ticket đã có ảnh/chứng từ.
+- Nếu `ticket_completion_photo_required=0`, người giao có thể tải ảnh hoặc chọn **Bỏ qua ảnh và xác nhận**.
+- Ảnh bảo vệ bằng token được app tải vào cache riêng rồi mới hiển thị, tránh lỗi thumbnail trắng trên Android.
+- Unit User vẫn là người đối soát, chốt doanh thu và hoàn thành Ticket; người giao chỉ xác nhận nhận hàng/giao khách.
+
+Ứng dụng mobile hiện tại: **0.6.4**, Android `versionCode=16`. API và tra cứu production mặc định dùng `https://care.qaromi.com`.
 
 ## Tạo tài khoản đầu tiên
 
@@ -113,6 +133,15 @@ Script có thể chạy lại để đặt lại Administrator cùng tên đăng
 | 2 | Manager | Điều hành và báo cáo toàn hệ thống, quản lý ticket |
 | 3 | Unit User | Xử lý ticket thuộc đơn vị, chốt doanh thu, đối soát vận chuyển |
 | 4 | Employee User | Tạo/xem đơn của mình, tự giao hàng, xem cước cá nhân |
+
+Chi tiết quyền Ticket:
+
+| Chức năng | Admin/Manager | Unit User | Employee User |
+|---|---|---|---|
+| Xem chi tiết, timeline, ảnh | Tất cả Ticket | Ticket do đơn vị mình thực hiện | Ticket mình tạo hoặc mình giao |
+| Thêm/xóa ảnh, chứng từ | Theo phạm vi xem | Theo phạm vi xem | Theo phạm vi xem |
+| Xác nhận nhận/giao hàng | Không thay người giao | Không thay người giao | Chỉ đơn được giao cho chính mình |
+| Chốt doanh thu/hoàn thành | Có | Đơn của đơn vị mình | Không |
 
 Admin-only được ưu tiên thao tác trên web PC. Mobile tập trung vào Employee, Unit User và các chức năng điều hành cần thiết.
 

@@ -155,6 +155,34 @@ router.get('/tickets', async (req: Request, res: Response) => {
     }
 });
 
+router.get('/tickets/:id', async (req: Request, res: Response) => {
+    try {
+        const id = positiveId(req.params.id);
+        if (!id) return res.status(400).json({ success: false, message: 'Mã Ticket không hợp lệ' });
+        const [rows] = await db.execute<RowDataPacket[]>(`
+            SELECT t.id,t.ticket_type,t.customer_name,t.customer_phone,t.quantity,t.notes,t.status,t.revenue,t.cancel_reason,
+                   DATE_FORMAT(t.received_date,'%Y-%m-%d') received_date,
+                   DATE_FORMAT(t.execution_date,'%Y-%m-%d') execution_date,
+                   s.name service_name,p.name product_name,p.unit product_unit,
+                   ref.full_name referrer_name,rd.name referrer_department_name,ex.name executor_name,
+                   deliv.full_name deliverer_name,td.delivery_status,td.total_fee,td.delivery_note,
+                   DATE_FORMAT(td.handed_over_at,'%Y-%m-%d %H:%i:%s') handed_over_at,
+                   DATE_FORMAT(td.delivered_at,'%Y-%m-%d %H:%i:%s') delivered_at,
+                   DATE_FORMAT(td.settled_at,'%Y-%m-%d %H:%i:%s') settled_at
+            FROM tickets t
+            LEFT JOIN services s ON s.id=t.service_id LEFT JOIN products p ON p.id=t.product_id
+            LEFT JOIN employees ref ON ref.id=t.referrer_emp_id LEFT JOIN departments rd ON rd.id=t.referrer_dept_id
+            LEFT JOIN departments ex ON ex.id=t.executor_dept_id LEFT JOIN ticket_deliveries td ON td.ticket_id=t.id
+            LEFT JOIN employees deliv ON deliv.id=td.deliverer_emp_id WHERE t.id=? LIMIT 1`, [id]);
+        const r=rows[0];if(!r)return res.status(404).json({success:false,message:'Không tìm thấy Ticket'});
+        res.setHeader('Cache-Control','no-store');
+        return res.json({success:true,ticket:{id:Number(r.id),ticketType:String(r.ticket_type),customerName:String(r.customer_name||''),customerPhone:maskPublicPhone(r.customer_phone),quantity:num(r.quantity),notes:String(r.notes||''),status:String(r.status),revenue:num(r.revenue),cancelReason:String(r.cancel_reason||''),receivedDate:String(r.received_date||''),executionDate:String(r.execution_date||''),serviceName:String(r.service_name||''),productName:String(r.product_name||''),productUnit:String(r.product_unit||''),referrerName:String(r.referrer_name||''),referrerDepartmentName:String(r.referrer_department_name||''),executorName:String(r.executor_name||''),delivererName:String(r.deliverer_name||''),deliveryStatus:r.delivery_status?String(r.delivery_status):null,deliveryTotalFee:num(r.total_fee),deliveryNote:String(r.delivery_note||''),handedOverAt:r.handed_over_at||null,deliveredAt:r.delivered_at||null,settledAt:r.settled_at||null}});
+    } catch(error) {
+        console.error('PUBLIC LOOKUP TICKET DETAIL ERROR:',error);
+        return res.status(500).json({success:false,message:'Không thể tải chi tiết Ticket'});
+    }
+});
+
 router.get('/transport', async (req: Request, res: Response) => {
     try {
         res.setHeader('Cache-Control', 'no-store');

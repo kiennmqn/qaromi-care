@@ -5,6 +5,8 @@ import type { RowDataPacket } from 'mysql2';
 import { db } from '../config/database.js';
 import type { DbConnection } from '../config/database.js';
 import { requireAuth } from '../middleware/auth.js';
+import { notifyTicketStakeholders } from '../services/ticket-activity.service.js';
+import { canCompleteWithAttachments } from '../domain/ticket-policy.js';
 
 const router = Router();
 
@@ -63,12 +65,35 @@ async function writeLog(
     );
 }
 
+async function writeTicketEvent(
+    connection: DbConnection,
+    req: Request,
+    ticketId: number,
+    eventType: string,
+    oldValue: unknown,
+    newValue: unknown,
+    details = ''
+) {
+    const user = req.authUser!;
+    await connection.execute(
+        `INSERT INTO ticket_events
+         (ticket_id, actor_user_id, actor_name, event_type, old_value, new_value, details)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [ticketId, user.id, user.fullName, eventType,
+            oldValue === null ? null : JSON.stringify(oldValue),
+            newValue === null ? null : JSON.stringify(newValue), details || null]
+    );
+}
+
 async function getTicket(
     connection: DbConnection,
     id: number
 ) {
     const [rows] = await connection.execute<RowDataPacket[]>(
-        `SELECT * FROM tickets WHERE id = ? LIMIT 1`,
+        `SELECT t.*, td.deliverer_emp_id
+         FROM tickets t
+         LEFT JOIN ticket_deliveries td ON td.ticket_id = t.id
+         WHERE t.id = ? LIMIT 1`,
         [id]
     );
 
@@ -103,7 +128,10 @@ async function checkTicketAccess(
     if (isEmployeeUser(req)) {
         const employeeId = req.authUser?.employeeId || 0;
 
-        if (!employeeId || Number(ticket.referrer_emp_id) !== employeeId) {
+        const isReferrer = Number(ticket.referrer_emp_id) === employeeId;
+        const isDeliverer = Number(ticket.deliverer_emp_id) === employeeId;
+
+        if (!employeeId || (!isReferrer && !isDeliverer)) {
             throw new Error('TICKET_FORBIDDEN');
         }
 
@@ -315,6 +343,11 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
         const toDate = cleanText(req.query.toDate);
         const status = cleanText(req.query.status || 'UNCOMPLETED');
         const executorId = positiveId(req.query.executorId);
+        const search = cleanText(req.query.search).slice(0, 100);
+        const paged = req.query.page !== undefined || req.query.pageSize !== undefined || search.length > 0;
+        const page = Math.max(1, Number(req.query.page) || 1);
+        const pageSize = Math.min(100, Math.max(10, Number(req.query.pageSize) || 30));
+        const offset = (page - 1) * pageSize;
 
         if (!fromDate || !toDate) {
             throw new Error('VALIDATION:Thiếu khoảng thời gian lọc dữ liệu');
@@ -355,6 +388,24 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
         } else if (status === 'CANCEL_REQ') {
             where.push(`t.status = 'CANCEL_REQ'`);
         }
+
+        if (search) {
+            const numericId = positiveId(search);
+            where.push(numericId
+                ? '(t.id = ? OR t.customer_name LIKE ? OR t.customer_phone LIKE ?)'
+                : '(t.customer_name LIKE ? OR t.customer_phone LIKE ?)');
+            if (numericId) params.push(numericId);
+            params.push(`%${search}%`, `%${search}%`);
+        }
+
+        const [summaryRows] = await db.execute<RowDataPacket[]>(`
+            SELECT COUNT(*) AS total,
+                   SUM(CASE WHEN t.ticket_type='SERVICE' THEN 1 ELSE 0 END) AS service_count,
+                   SUM(CASE WHEN t.ticket_type='QAROMI' THEN 1 ELSE 0 END) AS qaromi_count
+            FROM tickets t WHERE ${where.join(' AND ')}
+        `, params);
+        const resultTotal = Number(summaryRows[0]?.total || 0);
+        const fetchLimit = paged ? Math.min(5000, offset + pageSize) : 5000;
 
         const [rows] = await db.execute<RowDataPacket[]>(`
             SELECT
@@ -431,10 +482,11 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
                 t.execution_date DESC,
                 t.id DESC
 
-            LIMIT 5000
+            LIMIT ${fetchLimit}
         `, params);
 
-        const tickets = rows.map(row => ({
+        const pageRows = paged ? rows.slice(offset, offset + pageSize) : rows;
+        const tickets = pageRows.map(row => ({
             id: Number(row.id),
             ticketType: row.ticket_type,
 
@@ -506,13 +558,14 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
             canCreate: canCreateTickets(req),
             canOperate: canOperateTickets(req),
 
-            total: tickets.length,
+            total: resultTotal,
+            page: paged ? page : 1,
+            pageSize: paged ? pageSize : tickets.length,
+            totalPages: paged ? Math.max(1, Math.ceil(resultTotal / pageSize)) : 1,
 
-            serviceCount:
-                tickets.filter(t => t.ticketType === 'SERVICE').length,
+            serviceCount: Number(summaryRows[0]?.service_count || 0),
 
-            qaromiCount:
-                tickets.filter(t => t.ticketType === 'QAROMI').length,
+            qaromiCount: Number(summaryRows[0]?.qaromi_count || 0),
 
             tickets
         });
@@ -929,7 +982,17 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
             `Nội dung giao: ${logItems.join(', ')}`
         );
 
+        for (const ticketId of createdIds) {
+            await writeTicketEvent(connection, req, ticketId, 'TICKET_CREATED', null,
+                { ticketType, status: 'CHUA_LIEN_LAC' }, `Khởi tạo cho khách hàng ${customerName}`);
+        }
+
         await connection.commit();
+
+        for (const ticketId of createdIds) {
+            void notifyTicketStakeholders(ticketId, req.authUser!.id, 'TICKET_CREATED',
+                `Ticket #${ticketId} vừa được tạo`, `${customerName} - ${ticketType}`).catch(() => undefined);
+        }
 
         return res.status(201).json({
             success: true,
@@ -1292,7 +1355,11 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
             `${changes.length ? changes.join(' | ') : 'Không có thay đổi dữ liệu'}`
         );
 
+        await writeTicketEvent(connection, req, id, 'TICKET_UPDATED', null, { changes }, changes.join(' | '));
+
         await connection.commit();
+
+        void notifyTicketStakeholders(id, req.authUser!.id, 'TICKET_UPDATED', `Ticket #${id} đã được cập nhật`, changes.join(' | ') || 'Thông tin đơn đã thay đổi').catch(() => undefined);
 
         return res.json({
             success: true,
@@ -1371,7 +1438,11 @@ router.patch('/:id/status', requireAuth, async (req: Request, res: Response) => 
             `(${ticket.status} -> ${status})`
         );
 
+        await writeTicketEvent(connection, req, id, 'STATUS_CHANGED', { status: ticket.status }, { status }, 'Cập nhật tiến độ xử lý');
+
         await connection.commit();
+
+        void notifyTicketStakeholders(id, req.authUser!.id, 'STATUS_CHANGED', `Ticket #${id} đổi trạng thái`, `${ticket.status} → ${status}`).catch(() => undefined);
 
         return res.json({
             success: true,
@@ -1441,6 +1512,19 @@ router.post('/:id/complete', requireAuth, async (req: Request, res: Response) =>
             );
         }
 
+        const [photoSettingRows] = await connection.execute<RowDataPacket[]>(
+            `SELECT setting_value FROM system_settings
+             WHERE setting_key='ticket_completion_photo_required' LIMIT 1`
+        );
+        if (String(photoSettingRows[0]?.setting_value || '0') === '1') {
+            const [attachmentRows] = await connection.execute<RowDataPacket[]>(
+                `SELECT id FROM ticket_attachments WHERE ticket_id=? LIMIT 1`, [id]
+            );
+            if (!canCompleteWithAttachments(true, attachmentRows.length)) {
+                throw new Error('VALIDATION:Ticket này bắt buộc có ít nhất một ảnh hoặc chứng từ trước khi hoàn thành');
+            }
+        }
+
         if (String(ticket.ticket_type) === 'QAROMI') {
             const [deliveryRows] = await connection.execute<RowDataPacket[]>(
                 `SELECT delivery_method, delivery_status
@@ -1497,7 +1581,11 @@ router.post('/:id/complete', requireAuth, async (req: Request, res: Response) =>
             `(Ngày: ${executionDate})`
         );
 
+        await writeTicketEvent(connection, req, id, 'TICKET_COMPLETED', { status: ticket.status }, { status: 'COMPLETED', revenue, executionDate }, 'Đơn vị chốt doanh thu và hoàn thành');
+
         await connection.commit();
+
+        void notifyTicketStakeholders(id, req.authUser!.id, 'TICKET_COMPLETED', `Ticket #${id} đã hoàn thành`, `Doanh thu ${revenue.toLocaleString('vi-VN')} đ`).catch(() => undefined);
 
         return res.json({
             success: true,
@@ -1583,7 +1671,11 @@ router.post('/:id/cancel-request', requireAuth, async (req: Request, res: Respon
             `Yêu cầu hủy Ticket #${id} (Lý do: ${reason})`
         );
 
+        await writeTicketEvent(connection, req, id, 'CANCEL_REQUESTED', { status: ticket.status }, { status: 'CANCEL_REQ', reason }, reason);
+
         await connection.commit();
+
+        void notifyTicketStakeholders(id, req.authUser!.id, 'CANCEL_REQUESTED', `Ticket #${id} yêu cầu hủy`, reason).catch(() => undefined);
 
         return res.json({
             success: true,
@@ -1649,7 +1741,11 @@ router.post('/:id/cancel-approve', requireAuth, async (req: Request, res: Respon
             `Phê duyệt Hủy Ticket #${id}`
         );
 
+        await writeTicketEvent(connection, req, id, 'CANCEL_APPROVED', { status: ticket.status }, { status: 'CANCELLED' }, 'Quản lý phê duyệt hủy');
+
         await connection.commit();
+
+        void notifyTicketStakeholders(id, req.authUser!.id, 'CANCEL_APPROVED', `Ticket #${id} đã được duyệt hủy`, 'Trạng thái: Đã hủy').catch(() => undefined);
 
         return res.json({
             success: true,
@@ -1718,7 +1814,11 @@ router.post('/:id/cancel-reject', requireAuth, async (req: Request, res: Respons
             `(Quay lại trạng thái Chưa liên lạc)`
         );
 
+        await writeTicketEvent(connection, req, id, 'CANCEL_REJECTED', { status: ticket.status }, { status: 'CHUA_LIEN_LAC' }, 'Quản lý từ chối yêu cầu hủy');
+
         await connection.commit();
+
+        void notifyTicketStakeholders(id, req.authUser!.id, 'CANCEL_REJECTED', `Ticket #${id} bị từ chối hủy`, 'Đơn quay lại trạng thái đang xử lý').catch(() => undefined);
 
         return res.json({
             success: true,
