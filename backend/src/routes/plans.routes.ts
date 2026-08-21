@@ -125,12 +125,11 @@ router.put('/:type', requireAuth, async (req: Request, res: Response) => {
         `);
 
         const allowedDepartments = new Set(departmentRows.map(row => Number(row.id)));
-        const sql = `
-            INSERT INTO department_plans
-                (department_id, plan_year, plan_month, plan_type, target_revenue)
-            VALUES (?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE target_revenue = VALUES(target_revenue)
-        `;
+        const updateSql = `UPDATE department_plans SET target_revenue = ?
+                           WHERE department_id = ? AND plan_year = ? AND plan_month = ? AND plan_type = ?`;
+        const insertSql = `INSERT INTO department_plans
+                           (department_id, plan_year, plan_month, plan_type, target_revenue)
+                           VALUES (?, ?, ?, ?, ?)`;
 
         let savedCells = 0;
 
@@ -142,7 +141,10 @@ router.put('/:type', requireAuth, async (req: Request, res: Response) => {
 
             for (let month = 1; month <= 12; month++) {
                 const amount = normalizeAmount(months[month - 1]);
-                await connection.execute(sql, [departmentId, year, month, type, amount]);
+                const [updated]: any = await connection.execute(updateSql, [amount, departmentId, year, month, type]);
+                if (!updated.affectedRows) {
+                    await connection.execute(insertSql, [departmentId, year, month, type, amount]);
+                }
                 savedCells++;
             }
         }

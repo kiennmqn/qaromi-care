@@ -85,7 +85,7 @@ Web mặc định ở `http://localhost:5173`; Vite chuyển `/api` đến `http
 ```bash
 git checkout sqlserver
 cd backend
-cp .env.sqlserver.example .env
+cp .env.example .env
 npm install
 npm run build
 ```
@@ -94,14 +94,14 @@ Chạy `sql/sqlserver/001_schema.sql` trong SSMS/sqlcmd, sau đó cấu hình `D
 
 ## Tạo tài khoản đầu tiên
 
-Mật khẩu phải được lưu dưới dạng bcrypt. Không chèn mật khẩu rõ vào database. Sau khi schema đã tạo và đã có ít nhất một phòng ban, dùng script:
+Mật khẩu phải được lưu dưới dạng bcrypt. Không chèn mật khẩu rõ vào database. Điền tạm ba biến `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_FULL_NAME` trong `backend/.env`, rồi chạy:
 
 ```bash
 cd backend
-npm run create-admin -- admin "Quản trị viên" "MatKhauManh"
+npm run create-admin
 ```
 
-Đăng nhập và đổi mật khẩu ngay sau lần đầu.
+Script có thể chạy lại để đặt lại Administrator cùng tên đăng nhập. Đăng nhập, đổi mật khẩu ngay, rồi xóa `ADMIN_PASSWORD` khỏi `.env`.
 
 ## Phân quyền
 
@@ -147,4 +147,3 @@ Chi tiết: [Triển khai MySQL](docs/DEPLOY_MYSQL.md), [Triển khai SQL Server
 - Database không mở công khai Internet.
 - Thu hồi ngay token/khóa nếu xuất hiện trong ảnh chụp hoặc log.
 - Backup database định kỳ và thử phục hồi trên môi trường riêng.
-

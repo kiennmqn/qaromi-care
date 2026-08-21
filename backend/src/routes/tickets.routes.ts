@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import type { RowDataPacket } from 'mysql2';
-import type { PoolConnection } from 'mysql2/promise';
 
 import { db } from '../config/database.js';
+import type { DbConnection } from '../config/database.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
@@ -50,7 +50,7 @@ function positiveId(value: unknown) {
 }
 
 async function writeLog(
-    connection: PoolConnection,
+    connection: DbConnection,
     req: Request,
     details: string
 ) {
@@ -64,7 +64,7 @@ async function writeLog(
 }
 
 async function getTicket(
-    connection: PoolConnection,
+    connection: DbConnection,
     id: number
 ) {
     const [rows] = await connection.execute<RowDataPacket[]>(
@@ -76,7 +76,7 @@ async function getTicket(
 }
 
 async function checkTicketAccess(
-    connection: PoolConnection,
+    connection: DbConnection,
     req: Request,
     id: number
 ) {
