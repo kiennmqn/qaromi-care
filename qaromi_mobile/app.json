@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "QAROMI CARE",
+    "slug": "qaromi-care",
+    "version": "0.5.3",
+    "icon": "./assets/icon.png",
+    "orientation": "portrait",
+    "scheme": "qaromi",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "vn.com.quawaco.qaromicare",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "vn.com.quawaco.qaromicare",
+      "versionCode": 11,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#dff4ff"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true,
+          "faceIDPermission": "Cho phép QAROMI CARE sử dụng Face ID để bảo vệ phiên đăng nhập."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

@@ -1,0 +1,12 @@
+**/node_modules/
+**/dist/
+**/.npm-cache/
+**/.expo/
+**/.env
+**/.env.local
+*.log
+*.zip
+*.tar.gz
+.DS_Store
+Thumbs.db
+

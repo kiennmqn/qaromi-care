@@ -1,0 +1,1505 @@
+.public-lookup-page {
+    min-height: 100vh;
+    color: #25354a;
+    background: #f4f7fc;
+}
+
+.public-lookup-page .public-lookup-header {
+    color: #fff;
+    background: linear-gradient(135deg, #0d68b6, #1976d2 55%, #2497d5);
+    box-shadow: 0 4px 14px rgba(13, 70, 115, .18);
+}
+
+.public-lookup-page .public-header-inner {
+    max-width: 1560px;
+    min-height: 102px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: 0 auto;
+    padding: 15px 28px;
+}
+
+.public-lookup-page .public-header-inner > img {
+    flex: 0 0 72px;
+    width: 72px;
+    height: 72px;
+    padding: 4px;
+    border-radius: 10px;
+    object-fit: contain;
+    background: #fff;
+}
+
+.public-lookup-page .public-header-title {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+}
+
+.public-lookup-page .public-header-title h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 0 0 5px;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.3;
+}
+
+.public-lookup-page .public-header-title > strong {
+    color: #ffdf5d;
+    font-size: 18px;
+    letter-spacing: .4px;
+}
+
+.public-lookup-page .public-back-button {
+    flex: 0 0 auto;
+    min-height: 39px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 13px;
+    border: 1px solid rgba(255, 255, 255, .42);
+    border-radius: 7px;
+    color: #fff;
+    background: rgba(255, 255, 255, .09);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.public-lookup-page .public-back-button:hover {
+    background: rgba(255, 255, 255, .18);
+}
+
+.public-lookup-page .public-lookup-container {
+    max-width: 1560px;
+    margin: 0 auto;
+    padding: 24px 24px 45px;
+}
+
+.public-lookup-page .public-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    overflow-x: auto;
+    margin-bottom: 17px;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+}
+
+.public-lookup-page .public-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.public-lookup-page .public-tabs button,
+.public-lookup-page .public-mode-switch button {
+    flex: 0 0 auto;
+    min-height: 43px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 17px;
+    border: 1px solid #d3dce5;
+    border-radius: 7px;
+    color: #556478;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.public-lookup-page .public-tabs button.active,
+.public-lookup-page .public-mode-switch button.active {
+    color: #fff;
+    border-color: #1976d2;
+    background: #1976d2;
+    box-shadow: 0 3px 8px rgba(25, 118, 210, .18);
+}
+
+.public-lookup-page .public-card {
+    padding: 17px;
+    border: 1px solid #dfe6ed;
+    border-radius: 11px;
+    background: #fff;
+    box-shadow: 0 4px 15px rgba(22, 52, 82, .05);
+}
+
+.public-lookup-page .public-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.public-lookup-page .public-card-head h3 {
+    margin: 0 0 4px;
+    color: #24364e;
+    font-size: 20px;
+}
+
+.public-lookup-page .public-card-head p {
+    margin: 0;
+    color: #738297;
+    font-size: 12px;
+}
+
+.public-lookup-page .public-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 11px 13px;
+    border: 1px solid #f0bfc0;
+    border-radius: 7px;
+    color: #b42318;
+    background: #fff2f2;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.public-lookup-page .public-loading {
+    padding: 55px 20px;
+    color: #66758a;
+    text-align: center;
+    font-size: 14px;
+}
+
+.public-lookup-page .public-loading i {
+    margin-right: 7px;
+}
+
+.public-lookup-page .public-filter-grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 1.4fr) 150px 150px 180px 115px;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 16px;
+    padding: 14px;
+    border: 1px solid #e1e7ed;
+    border-radius: 8px;
+    background: #f7f9fb;
+}
+
+.public-lookup-page .public-field {
+    min-width: 0;
+}
+
+.public-lookup-page .public-field label {
+    display: block;
+    margin-bottom: 6px;
+    color: #435269;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.public-lookup-page .public-field > input,
+.public-lookup-page .public-field > select {
+    width: 100%;
+    height: 39px;
+    padding: 0 9px;
+    border: 1px solid #cbd5df;
+    border-radius: 6px;
+    outline: 0;
+    color: #24364e;
+    background: #fff;
+    font-size: 12px;
+}
+
+.public-lookup-page .public-field > input:focus,
+.public-lookup-page .public-field > select:focus {
+    border-color: #1976d2;
+    box-shadow: 0 0 0 3px rgba(25, 118, 210, .08);
+}
+
+.public-lookup-page .public-person-picker {
+    align-self: start;
+}
+
+.public-lookup-page .public-person-list {
+    max-height: 130px;
+    overflow-y: auto;
+    margin-top: 7px;
+    border: 1px solid #dbe2e9;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.public-lookup-page .public-person-list label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 7px 9px;
+    border-bottom: 1px solid #edf0f3;
+    cursor: pointer;
+}
+
+.public-lookup-page .public-person-list label:last-child {
+    border-bottom: 0;
+}
+
+.public-lookup-page .public-person-list label:hover {
+    background: #f2f7fc;
+}
+
+.public-lookup-page .public-person-list label.selected {
+    background: #e9f4fe;
+}
+
+.public-lookup-page .public-person-list strong {
+    display: block;
+    overflow: hidden;
+    color: #26354a;
+    font-size: 12px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.public-lookup-page .public-person-list small {
+    display: block;
+    margin-top: 1px;
+    color: #7c8899;
+    font-size: 10px;
+}
+
+.public-lookup-page .public-search-button {
+    height: 39px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+    background: #1976d2;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.public-lookup-page .public-search-button:disabled,
+.public-lookup-page .public-excel-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.public-lookup-page .public-result-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 11px;
+    padding: 8px 11px;
+    border-radius: 6px;
+    color: #556478;
+    background: #f3f6fa;
+    font-size: 11px;
+}
+
+.public-lookup-page .public-result-title strong {
+    color: #25354a;
+    font-size: 13px;
+}
+
+.public-lookup-page .public-result-title--transport {
+    margin-top: 12px;
+}
+
+.public-lookup-page .public-stats-grid,
+.public-lookup-page .public-mini-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.public-lookup-page .public-stats-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-bottom: 12px;
+}
+
+.public-lookup-page .public-mini-stats {
+    margin: 8px 0;
+}
+
+.public-lookup-page .public-stat-card {
+    min-height: 82px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #e0e5eb;
+    border-left: 4px solid #607d8b;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.public-lookup-page .public-mini-stats .public-stat-card {
+    min-height: 72px;
+    padding: 9px;
+}
+
+.public-lookup-page .public-stat-card > i {
+    flex: 0 0 32px;
+    width: 32px;
+    color: #607d8b;
+    font-size: 18px;
+    text-align: center;
+}
+
+.public-lookup-page .public-stat-card span {
+    display: block;
+    color: #728095;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.public-lookup-page .public-stat-card strong {
+    display: block;
+    margin-top: 4px;
+    color: #17233d;
+    font-size: 18px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.public-lookup-page .public-mini-stats .public-stat-card strong {
+    font-size: 14px;
+}
+
+.public-lookup-page .public-stat-card.warning { border-left-color: #e0a400; }
+.public-lookup-page .public-stat-card.warning > i { color: #e0a400; }
+.public-lookup-page .public-stat-card.success { border-left-color: #198754; }
+.public-lookup-page .public-stat-card.success > i { color: #198754; }
+.public-lookup-page .public-stat-card.danger { border-left-color: #dc3545; }
+.public-lookup-page .public-stat-card.danger > i { color: #dc3545; }
+.public-lookup-page .public-stat-card.revenue { border-left-color: #198754; background: #f5fbf7; }
+.public-lookup-page .public-stat-card.revenue > i,
+.public-lookup-page .public-stat-card.revenue strong { color: #198754; }
+.public-lookup-page .public-stat-card.info { border-left-color: #1596b5; }
+.public-lookup-page .public-stat-card.info > i { color: #1596b5; }
+
+.public-lookup-page .public-export-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: 9px 0;
+}
+
+.public-lookup-page .public-excel-button {
+    min-height: 37px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+    background: #198754;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.public-lookup-page .public-mode-switch {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.public-lookup-page .public-summary-box {
+    min-height: 39px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    border: 1px solid #cfe1f1;
+    border-radius: 6px;
+    background: #f5fbff;
+}
+
+.public-lookup-page .public-summary-box i {
+    color: #1976d2;
+    font-size: 16px;
+}
+
+.public-lookup-page .public-summary-box strong,
+.public-lookup-page .public-summary-box span {
+    display: block;
+}
+
+.public-lookup-page .public-summary-box strong {
+    color: #24364e;
+    font-size: 12px;
+}
+
+.public-lookup-page .public-summary-box span {
+    margin-top: 1px;
+    color: #6e7d91;
+    font-size: 11px;
+}
+
+.public-lookup-page .public-summary-box--range {
+    background: #fff9f2;
+    border-color: #f3d8a4;
+}
+
+.public-lookup-page .public-summary-box--range i {
+    color: #d9822b;
+}
+
+.public-lookup-page .public-field--summary {
+    grid-column: span 2;
+}
+
+.public-lookup-page .public-field--department {
+    grid-column: span 2;
+}
+
+.public-lookup-page .public-transport-filter,
+.public-lookup-page .public-cumulative-filter {
+    display: grid;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 14px;
+    padding: 14px;
+    border: 1px solid #e1e7ed;
+    border-radius: 8px;
+    background: #f7f9fb;
+}
+
+.public-lookup-page .public-transport-filter--wide {
+    grid-template-columns: 130px 130px minmax(240px, 1fr) minmax(220px, 1fr) 120px;
+}
+
+.public-lookup-page .public-cumulative-filter {
+    grid-template-columns: 130px 230px minmax(280px, 1fr) 110px;
+}
+
+.public-lookup-page .public-two-column {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.public-lookup-page .public-two-column--transport {
+    align-items: start;
+}
+
+.public-lookup-page .public-section-head {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 13px;
+    border-radius: 7px 7px 0 0;
+    color: #fff;
+}
+
+.public-lookup-page .public-section-head strong {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+}
+
+.public-lookup-page .public-section-head.blue { background: #1976d2; }
+.public-lookup-page .public-section-head.green { background: #198754; }
+.public-lookup-page .public-section-head.red { background: #dc3545; }
+
+.public-lookup-page .public-table-wrap {
+    max-height: 560px;
+    overflow: auto;
+    border: 1px solid #d6dee7;
+    border-radius: 7px;
+    background: #fff;
+}
+
+.public-lookup-page .public-table-wrap.compact {
+    max-height: 590px;
+}
+
+.public-lookup-page .public-table {
+    width: 100%;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: #29384c;
+    font-size: 12px;
+    table-layout: fixed;
+}
+
+.public-lookup-page .public-table--transport-employees,
+.public-lookup-page .public-table--transport-departments,
+.public-lookup-page .public-table--cumulative,
+.public-lookup-page .public-table.public-table {
+    min-width: 100%;
+}
+
+.public-lookup-page .public-table th,
+.public-lookup-page .public-table td {
+    padding: 10px;
+    border-right: 1px solid #e1e6eb;
+    border-bottom: 1px solid #e1e6eb;
+    vertical-align: middle;
+    text-align: center;
+    word-break: break-word;
+}
+
+
+.public-lookup-page .public-table td[data-label="Người giới thiệu"],
+.public-lookup-page .public-table td[data-label="Phòng, ban"],
+.public-lookup-page .public-table td[data-label="Khách hàng"],
+.public-lookup-page .public-table td[data-label="Loại Đơn"] {
+    text-align: left;
+}
+
+.public-lookup-page .public-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    color: #24354a;
+    background: #f3f6f9;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 900;
+    white-space: normal;
+}
+
+.public-lookup-page .public-table td strong {
+    display: block;
+    font-size: 12px;
+}
+
+.public-lookup-page .public-table td small {
+    display: block;
+    margin-top: 3px;
+    color: #778499;
+    font-size: 10px;
+}
+
+.public-lookup-page .public-table tbody tr:hover td {
+    background: #fafcff;
+}
+
+.public-lookup-page .public-note-cell {
+    max-width: 180px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.public-lookup-page .public-service-text { color: #1976d2 !important; }
+.public-lookup-page .public-qaromi-text { color: #198754 !important; }
+.public-lookup-page .public-revenue-text { color: #198754 !important; font-weight: 900 !important; }
+
+.public-lookup-page .public-detail-button {
+    width: 100%;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 5px;
+    color: #fff;
+    background: #17a2b8;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.public-lookup-page .public-empty-row {
+    padding: 35px !important;
+    color: #8190a3 !important;
+    text-align: center !important;
+}
+
+.public-lookup-page .public-selected-row td {
+    background: #fff3f3 !important;
+}
+
+.public-lookup-page .public-total-row td {
+    color: #b71c1c;
+    background: #fff2cc !important;
+    font-weight: 900 !important;
+}
+
+.public-lookup-page .public-evaluation {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.public-lookup-page .public-evaluation.above {
+    color: #1b5e20;
+    background: #d7e4bc;
+}
+
+.public-lookup-page .public-evaluation.below {
+    color: #8a6500;
+    background: #fff2cc;
+}
+
+.public-lookup-page .public-modal-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(12, 27, 42, .62);
+}
+
+.public-lookup-page .public-modal-card {
+    width: min(560px, 100%);
+    max-height: 90dvh;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 24px 65px rgba(0, 0, 0, .28);
+}
+
+.public-lookup-page .public-modal-header {
+    min-height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    color: #fff;
+    background: #1976d2;
+}
+
+.public-lookup-page .public-modal-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 15px;
+}
+
+.public-lookup-page .public-modal-header button {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+    background: rgba(255, 255, 255, .15);
+}
+
+.public-lookup-page .public-detail-list {
+    max-height: 70dvh;
+    overflow-y: auto;
+}
+
+.public-lookup-page .public-detail-list > div {
+    display: grid;
+    grid-template-columns: 135px minmax(0, 1fr);
+    border-bottom: 1px solid #e3e8ed;
+}
+
+.public-lookup-page .public-detail-list > div > strong {
+    padding: 11px 12px;
+    color: #4c5a6d;
+    background: #f6f8fa;
+    font-size: 11px;
+}
+
+.public-lookup-page .public-detail-list > div > span {
+    padding: 11px 12px;
+    color: #26354a;
+    font-size: 12px;
+    white-space: pre-wrap;
+}
+
+.public-lookup-page .public-detail-list small {
+    display: block;
+    margin-top: 3px;
+    color: #7d8999;
+}
+
+.public-lookup-page .public-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px 12px;
+    background: #f7f8fa;
+}
+
+.public-lookup-page .public-modal-footer button {
+    min-height: 36px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 5px;
+    color: #fff;
+    background: #6c757d;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+@media (max-width: 1200px) {
+    .public-lookup-page .public-filter-grid {
+        grid-template-columns: minmax(280px, 1fr) repeat(2, 145px);
+    }
+
+    .public-lookup-page .public-stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .public-lookup-page .public-transport-filter--wide,
+    .public-lookup-page .public-cumulative-filter {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .public-lookup-page .public-field--summary,
+    .public-lookup-page .public-field--department {
+        grid-column: auto;
+    }
+
+    .public-lookup-page .public-two-column {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .public-lookup-page .public-header-inner {
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 54px minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        align-items: center;
+        gap: 5px 11px;
+        padding: 11px 12px 10px;
+    }
+
+    .public-lookup-page .public-header-inner > img {
+        grid-column: 1;
+        grid-row: 1 / 3;
+        align-self: start;
+        flex-basis: 54px;
+        width: 54px;
+        height: 54px;
+    }
+
+    .public-lookup-page .public-header-title {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0;
+        text-align: left;
+    }
+
+    .public-lookup-page .public-header-title h1 {
+        display: block;
+        margin: 0 0 3px;
+        font-size: 14px;
+        line-height: 1.3;
+        text-align: left;
+    }
+
+    .public-lookup-page .public-header-title h1 i {
+        margin-right: 5px;
+    }
+
+    .public-lookup-page .public-header-title > strong {
+        display: block;
+        font-size: 12px;
+        line-height: 1.25;
+    }
+
+    .public-lookup-page .public-back-button {
+        position: static !important;
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: start;
+        min-height: 29px;
+        width: auto;
+        margin: 0;
+        padding: 0 10px;
+        border-radius: 6px;
+        font-size: 9px;
+    }
+
+    .public-lookup-page .public-lookup-container {
+        padding: 18px 10px 35px;
+    }
+
+    .public-lookup-page .public-tabs,
+    .public-lookup-page .public-mode-switch {
+        justify-content: flex-start;
+        overflow-x: auto;
+    }
+
+    .public-lookup-page .public-tabs button,
+    .public-lookup-page .public-mode-switch button {
+        min-height: 39px;
+        padding: 0 12px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .public-lookup-page .public-card {
+        padding: 10px;
+    }
+
+    .public-lookup-page .public-card-head h3 {
+        font-size: 18px;
+    }
+
+    .public-lookup-page .public-filter-grid,
+    .public-lookup-page .public-transport-filter,
+    .public-lookup-page .public-cumulative-filter {
+        display: block;
+        padding: 11px;
+    }
+
+    .public-lookup-page .public-field {
+        margin-bottom: 10px;
+    }
+
+    .public-lookup-page .public-person-list {
+        max-height: 155px;
+    }
+
+    .public-lookup-page .public-search-button,
+    .public-lookup-page .public-export-row .public-excel-button {
+        width: 100%;
+    }
+
+    .public-lookup-page .public-result-title {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+    }
+
+    .public-lookup-page .public-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .public-lookup-page .public-mini-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .public-lookup-page .public-stat-card {
+        min-height: 74px;
+        padding: 9px;
+    }
+
+    .public-lookup-page .public-stat-card strong {
+        font-size: 15px;
+    }
+
+    .public-lookup-page .public-table-wrap {
+        max-height: none;
+        overflow: visible;
+        border: 0;
+    }
+
+    .public-lookup-page .public-table,
+    .public-lookup-page .public-table tbody,
+    .public-lookup-page .public-table tr {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .public-lookup-page .public-table thead {
+        display: none;
+    }
+
+    .public-lookup-page .public-table tr {
+        margin-bottom: 10px;
+        padding: 7px 10px;
+        border: 1px solid #d7dfe8;
+        border-radius: 9px;
+        background: #fff;
+        box-shadow: 0 3px 9px rgba(23, 53, 79, .06);
+    }
+
+    .public-lookup-page .public-table td {
+        position: relative !important;
+        display: block;
+        min-height: 48px;
+        padding: 12px 10px 12px 132px !important;
+        border: 0;
+        border-bottom: 1px dashed #e1e6eb;
+        text-align: center !important;
+        line-height: 1.45;
+        background: transparent !important;
+        overflow: hidden;
+    }
+
+    .public-lookup-page .public-table td:last-child {
+        border-bottom: 0;
+    }
+
+    .public-lookup-page .public-table td::before {
+        content: attr(data-label);
+        position: absolute !important;
+        top: 12px !important;
+        left: 8px !important;
+        width: 112px !important;
+        color: #536175;
+        font-size: 10px;
+        font-weight: 800;
+        line-height: 1.35;
+        text-align: left;
+        white-space: normal;
+    }
+
+    .public-lookup-page .public-table td strong,
+    .public-lookup-page .public-table td small,
+    .public-lookup-page .public-table td span,
+    .public-lookup-page .public-table td {
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+
+    .public-lookup-page .public-table td > strong,
+    .public-lookup-page .public-table td > small,
+    .public-lookup-page .public-table td > span,
+    .public-lookup-page .public-table td > div,
+    .public-lookup-page .public-table td > button {
+        display: block;
+        max-width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+        text-align: center;
+    }
+
+    .public-lookup-page .public-table td[data-label="Người giới thiệu"],
+    .public-lookup-page .public-table td[data-label="Phòng, ban"],
+    .public-lookup-page .public-table td[data-label="Khách hàng"],
+    .public-lookup-page .public-table td[data-label="Loại Đơn"] {
+        text-align: left !important;
+    }
+
+    .public-lookup-page .public-table td[data-label="Người giới thiệu"] > *,
+    .public-lookup-page .public-table td[data-label="Phòng, ban"] > *,
+    .public-lookup-page .public-table td[data-label="Khách hàng"] > *,
+    .public-lookup-page .public-table td[data-label="Loại Đơn"] > * {
+        margin-left: 0;
+        margin-right: 0;
+        text-align: left;
+    }
+
+    .public-lookup-page .public-hide-mobile {
+        display: none !important;
+    }
+
+    .public-lookup-page .public-detail-button {
+        width: auto;
+        margin-left: auto;
+    }
+
+    .public-lookup-page .public-empty-row {
+        padding: 25px 8px !important;
+        text-align: center !important;
+        display: block !important;
+    }
+
+    .public-lookup-page .public-empty-row::before {
+        display: none;
+    }
+
+    .public-lookup-page .public-total-row td:first-child {
+        display: none;
+    }
+
+    .public-lookup-page .public-modal-layer {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .public-lookup-page .public-modal-card {
+        width: 100%;
+        max-height: 92dvh;
+        border-radius: 13px 13px 0 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .public-lookup-page .public-stats-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .public-lookup-page .public-stats-grid .public-stat-card.revenue {
+        grid-column: 1 / -1;
+    }
+
+    .public-lookup-page .public-detail-list > div {
+        grid-template-columns: 110px minmax(0, 1fr);
+    }
+
+    .public-lookup-page .public-table td {
+        padding-left: 116px !important;
+    }
+
+    .public-lookup-page .public-table td::before {
+        width: 96px !important;
+    }
+}
+
+/* ============================================================
+   FINAL FIX 2026-08-15
+   - Special mobile cards for Vận chuyển / Lũy kế
+   - No table pseudo-label collision on mobile
+   - Center numeric/status columns; left-align names/text columns
+============================================================ */
+
+.public-lookup-page .public-special-mobile {
+    display: none;
+}
+
+.public-lookup-page .public-special-desktop {
+    display: block;
+}
+
+.public-lookup-page .public-table th,
+.public-lookup-page .public-table td {
+    text-align: center;
+}
+
+.public-lookup-page .public-table td.public-cell-left,
+.public-lookup-page .public-table td[data-label="Người giới thiệu"],
+.public-lookup-page .public-table td[data-label="Họ và tên"],
+.public-lookup-page .public-table td[data-label="Khách hàng"],
+.public-lookup-page .public-table td[data-label="Phòng, ban"],
+.public-lookup-page .public-table td[data-label="Loại Đơn"] {
+    text-align: left !important;
+}
+
+.public-lookup-page .public-table td.public-cell-left > *,
+.public-lookup-page .public-table td[data-label="Người giới thiệu"] > *,
+.public-lookup-page .public-table td[data-label="Họ và tên"] > *,
+.public-lookup-page .public-table td[data-label="Khách hàng"] > *,
+.public-lookup-page .public-table td[data-label="Phòng, ban"] > *,
+.public-lookup-page .public-table td[data-label="Loại Đơn"] > * {
+    text-align: left !important;
+}
+
+.public-lookup-page .public-mobile-list {
+    width: 100%;
+}
+
+.public-lookup-page .public-mobile-card {
+    width: 100%;
+    margin: 0 0 10px;
+    padding: 6px 14px;
+    border: 1px solid #d7dfe8;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 3px 9px rgba(23, 53, 79, .06);
+}
+
+.public-lookup-page .public-mobile-card.selected {
+    border-color: #efbfc4;
+    background: #fff8f8;
+}
+
+.public-lookup-page .public-mobile-card-total {
+    border-color: #efd58e;
+    background: #fff9df;
+}
+
+.public-lookup-page .public-mobile-row {
+    min-height: 48px;
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px dashed #e1e6eb;
+}
+
+.public-lookup-page .public-mobile-row:last-child {
+    border-bottom: 0;
+}
+
+.public-lookup-page .public-mobile-label {
+    color: #536175;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.public-lookup-page .public-mobile-value {
+    min-width: 0;
+    color: #25354a;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.public-lookup-page .public-mobile-value.left {
+    text-align: left;
+}
+
+.public-lookup-page .public-mobile-value.strong {
+    font-weight: 800;
+}
+
+.public-lookup-page .public-mobile-value.green {
+    color: #198754;
+    font-weight: 900;
+}
+
+.public-lookup-page .public-mobile-value.blue {
+    color: #1976d2;
+    font-weight: 800;
+}
+
+.public-lookup-page .public-mobile-value small {
+    display: block;
+    margin-top: 3px;
+    color: #7b8797;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.public-lookup-page .public-mobile-empty {
+    padding: 28px 12px;
+    border: 1px dashed #d6dee7;
+    border-radius: 9px;
+    color: #7b8797;
+    background: #fff;
+    text-align: center;
+    font-size: 12px;
+}
+
+@media (max-width: 768px) {
+    /* Do NOT convert these special tables into pseudo-label cards.
+       They are replaced by dedicated mobile card markup. */
+    .public-lookup-page .public-special-desktop {
+        display: none !important;
+    }
+
+    .public-lookup-page .public-special-mobile {
+        display: block !important;
+    }
+
+    .public-lookup-page .public-two-column,
+    .public-lookup-page .public-two-column--transport {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    .public-lookup-page .public-two-column > div,
+    .public-lookup-page .public-two-column--transport > div {
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 0 18px !important;
+        position: static !important;
+    }
+
+    .public-lookup-page .public-section-head {
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        min-height: 52px;
+        padding: 10px 14px;
+        border-radius: 9px 9px 0 0;
+    }
+
+    .public-lookup-page .public-section-head strong {
+        line-height: 1.35;
+        white-space: normal;
+    }
+
+    .public-lookup-page .public-mini-stats {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        width: 100% !important;
+        gap: 8px !important;
+        margin: 9px 0 11px !important;
+    }
+
+    .public-lookup-page .public-mini-stats .public-stat-card {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 78px;
+        margin: 0 !important;
+        position: static !important;
+    }
+
+    .public-lookup-page .public-mobile-list {
+        display: block !important;
+        width: 100% !important;
+        clear: both;
+    }
+
+    .public-lookup-page .public-mobile-card {
+        display: block !important;
+        position: static !important;
+        float: none !important;
+        clear: both !important;
+        min-height: 0 !important;
+        overflow: hidden;
+    }
+
+    .public-lookup-page .public-mobile-row {
+        position: static !important;
+    }
+
+    .public-lookup-page .public-mobile-row::before,
+    .public-lookup-page .public-mobile-card::before,
+    .public-lookup-page .public-mobile-value::before,
+    .public-lookup-page .public-mobile-label::before {
+        content: none !important;
+        display: none !important;
+    }
+}
+
+@media (max-width: 420px) {
+    .public-lookup-page .public-mobile-row {
+        grid-template-columns: 105px minmax(0, 1fr);
+        gap: 9px;
+    }
+
+    .public-lookup-page .public-mobile-label {
+        font-size: 11px;
+    }
+
+    .public-lookup-page .public-mobile-value {
+        font-size: 13px;
+    }
+}
+
+/* ============================================================
+   MOBILE COMPACT TUNING 2026-08-15
+   Giữ cỡ chữ dễ đọc nhưng giảm chiều cao dòng/card để cuộn ít hơn.
+============================================================ */
+
+@media (max-width: 768px) {
+    .public-lookup-page .public-card {
+        padding: 9px;
+    }
+
+    .public-lookup-page .public-result-title {
+        margin-bottom: 8px;
+        padding: 7px 10px;
+        line-height: 1.25;
+    }
+
+    .public-lookup-page .public-export-row {
+        margin: 7px 0;
+    }
+
+    /* Card của bảng Cá nhân / Phòng ban */
+    .public-lookup-page .public-table tr {
+        margin-bottom: 8px;
+        padding: 3px 9px;
+    }
+
+    .public-lookup-page .public-table td {
+        min-height: 0 !important;
+        grid-template-columns: 108px minmax(0, 1fr);
+        gap: 8px;
+        align-items: center;
+        padding: 7px 0 !important;
+        line-height: 1.25;
+    }
+
+    .public-lookup-page .public-table td::before {
+        align-self: center;
+        line-height: 1.2;
+    }
+
+    .public-lookup-page .public-table td strong {
+        line-height: 1.25;
+    }
+
+    .public-lookup-page .public-table td small {
+        margin-top: 2px;
+        line-height: 1.2;
+    }
+
+    .public-lookup-page .public-detail-button {
+        min-height: 30px;
+        padding: 0 9px;
+    }
+
+    .public-lookup-page .status-badge {
+        min-height: 28px;
+        padding: 4px 9px;
+        line-height: 1.15;
+    }
+
+    /* Card riêng của Vận chuyển / Lũy kế */
+    .public-lookup-page .public-mobile-card {
+        margin-bottom: 8px;
+        padding: 3px 12px;
+        border-radius: 9px;
+    }
+
+    .public-lookup-page .public-mobile-row {
+        min-height: 38px;
+        grid-template-columns: 110px minmax(0, 1fr);
+        gap: 9px;
+        padding: 6px 0;
+        line-height: 1.25;
+    }
+
+    .public-lookup-page .public-mobile-label {
+        font-size: 11px;
+        line-height: 1.2;
+    }
+
+    .public-lookup-page .public-mobile-value {
+        font-size: 13px;
+        line-height: 1.25;
+    }
+
+    .public-lookup-page .public-mobile-value small {
+        margin-top: 2px;
+        font-size: 10px;
+        line-height: 1.2;
+    }
+
+    /* Header từng khối và stat card gọn hơn */
+    .public-lookup-page .public-section-head {
+        min-height: 44px;
+        padding: 8px 12px;
+    }
+
+    .public-lookup-page .public-mini-stats {
+        gap: 6px !important;
+        margin: 7px 0 9px !important;
+    }
+
+    .public-lookup-page .public-mini-stats .public-stat-card {
+        min-height: 64px;
+        padding: 8px 10px;
+    }
+
+    .public-lookup-page .public-mini-stats .public-stat-card > i {
+        flex-basis: 28px;
+        width: 28px;
+        font-size: 16px;
+    }
+
+    .public-lookup-page .public-mini-stats .public-stat-card span {
+        line-height: 1.15;
+    }
+
+    .public-lookup-page .public-mini-stats .public-stat-card strong {
+        margin-top: 3px;
+        font-size: 14px;
+        line-height: 1.2;
+    }
+
+    .public-lookup-page .public-two-column > div,
+    .public-lookup-page .public-two-column--transport > div {
+        margin-bottom: 14px !important;
+    }
+}
+
+@media (max-width: 420px) {
+    .public-lookup-page .public-table td {
+        grid-template-columns: 96px minmax(0, 1fr);
+        gap: 7px;
+        padding: 6px 0 !important;
+    }
+
+    .public-lookup-page .public-mobile-row {
+        min-height: 36px;
+        grid-template-columns: 96px minmax(0, 1fr);
+        gap: 7px;
+        padding: 5px 0;
+    }
+
+    .public-lookup-page .public-mobile-card {
+        padding: 3px 10px;
+    }
+}
+
+/* ============================================================
+   STABLE MOBILE TICKET CARDS 2026-08-15
+   Cá nhân / Phòng ban dùng markup mobile riêng, giống Vận chuyển/Lũy kế.
+   Không còn phụ thuộc td::before của bảng nên không thể chồng chữ.
+============================================================ */
+
+@media (max-width: 768px) {
+    .public-lookup-page .public-ticket-mobile-list {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    .public-lookup-page .public-ticket-mobile-card {
+        margin-bottom: 8px;
+        padding: 3px 11px;
+        overflow: hidden;
+    }
+
+    .public-lookup-page .public-ticket-mobile-card .public-mobile-row {
+        min-height: 36px;
+        grid-template-columns: 108px minmax(0, 1fr);
+        gap: 9px;
+        padding: 6px 0;
+        align-items: center;
+    }
+
+    .public-lookup-page .public-ticket-mobile-card .public-mobile-label {
+        font-size: 11px;
+        line-height: 1.2;
+    }
+
+    .public-lookup-page .public-ticket-mobile-card .public-mobile-value {
+        min-width: 0;
+        font-size: 13px;
+        line-height: 1.25;
+    }
+
+    .public-lookup-page .public-ticket-mobile-card .public-mobile-value.left {
+        text-align: left;
+    }
+
+    .public-lookup-page .public-ticket-mobile-card .public-mobile-value small {
+        margin-top: 2px;
+        font-size: 10px;
+        line-height: 1.2;
+    }
+
+    .public-lookup-page .public-ticket-status-row .public-mobile-value,
+    .public-lookup-page .public-ticket-action-row .public-mobile-value {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+    }
+
+    .public-lookup-page .public-ticket-mobile-card .status-badge {
+        width: auto !important;
+        min-width: 108px;
+        min-height: 28px;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        padding: 4px 10px;
+        line-height: 1.15;
+        white-space: nowrap;
+    }
+
+    .public-lookup-page .public-ticket-mobile-card .public-detail-button {
+        width: auto !important;
+        min-height: 30px;
+        margin: 0 !important;
+        padding: 0 10px;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 420px) {
+    .public-lookup-page .public-ticket-mobile-card .public-mobile-row {
+        grid-template-columns: 96px minmax(0, 1fr);
+        gap: 7px;
+        padding: 5px 0;
+    }
+
+    .public-lookup-page .public-ticket-mobile-card {
+        padding: 3px 10px;
+    }
+}
