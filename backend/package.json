@@ -8,7 +8,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "create-admin": "tsx src/scripts/create-admin.ts",
-    "test:sqlserver": "tsx src/scripts/test-sqlserver-dialect.ts"
+    "test:sqlserver": "tsx src/scripts/test-sqlserver-dialect.ts",
+    "migrate:mysql-to-sqlserver": "tsx src/scripts/migrate-mysql-to-sqlserver.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

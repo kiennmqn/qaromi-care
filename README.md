@@ -92,6 +92,8 @@ npm run build
 
 Chạy `sql/sqlserver/001_schema.sql` trong SSMS/sqlcmd, sau đó cấu hình `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_ENCRYPT` và `DB_TRUST_SERVER_CERTIFICATE`. Xem [hướng dẫn SQL Server](docs/DEPLOY_SQLSERVER.md).
 
+Khi chuyển hệ thống đang có dữ liệu, nhánh này kèm lệnh `npm run migrate:mysql-to-sqlserver`. Công cụ chỉ nhận SQL Server đích rỗng, giữ nguyên ID, chạy transaction theo bảng và kiểm tra số dòng; xem quy trình cut-over/rollback trong tài liệu SQL Server.
+
 ## Tạo tài khoản đầu tiên
 
 Mật khẩu phải được lưu dưới dạng bcrypt. Không chèn mật khẩu rõ vào database. Điền tạm ba biến `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_FULL_NAME` trong `backend/.env`, rồi chạy:
