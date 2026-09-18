@@ -57,7 +57,7 @@ app.get('/api', (_req, res) => {
     res.json({
         success: true,
         application: 'QAROMI CARE',
-        version: '2.0.0',
+        version: '2.0.1',
         message: 'QAROMI CARE API đang hoạt động'
     });
 });

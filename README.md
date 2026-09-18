@@ -4,6 +4,10 @@ Hệ thống quản lý yêu cầu Dịch vụ gia tăng (DVGT), sản phẩm n�
 
 Repository gồm API Node.js/TypeScript, giao diện React Web và ứng dụng Expo React Native cho Android/iOS.
 
+Phiên bản API/Web hiện tại: **v2.0.1** (Docker). Bản này khai báo rõ volume
+ảnh/chứng từ, cho phép staging riêng cổng API/web và cập nhật dependency
+backend. Ứng dụng mobile có version độc lập, không thay đổi trong bản này.
+
 ## Nhánh cơ sở dữ liệu
 
 - `main`: MySQL 8 hoặc MariaDB 10.5+.
