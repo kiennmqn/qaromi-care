@@ -1,0 +1,55 @@
+name: qaromi-care
+
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: qaromi-care-api:2026-09-18
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: production
+      API_HOST: 0.0.0.0
+      API_PORT: 13000
+      FRONTEND_ORIGIN: https://care.qaromi.com
+      COOKIE_SECURE: "true"
+    network_mode: host
+    volumes:
+      - /volume1/web/dvgt_qaromi2/storage/ticket-attachments:/volume1/web/dvgt_qaromi2/storage/ticket-attachments
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('http').get('http://127.0.0.1:13000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: qaromi-care-web:2026-09-18
+    depends_on:
+      api:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${CARE_WEB_PORT:-5173}:80"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - --spider
+        - http://127.0.0.1/
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
