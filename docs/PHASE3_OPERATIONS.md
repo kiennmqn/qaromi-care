@@ -11,35 +11,20 @@
 
 ## Nâng cấp trên NAS
 
-Sao lưu database và thư mục dự án trước. Copy đè source mới, nhưng giữ lại `backend/.env`, `qaromi_mobile/.env` và thư mục upload.
+Production hiện dùng Docker Compose. Sao lưu database và
+`storage/ticket-attachments` trước khi nâng cấp; giữ `backend/.env` và
+`qaromi_mobile/.env` ngoài Git. Chỉ áp dụng
+`sql/mysql/002_phase3_operations.sql` nếu database chưa có migration đó và đã
+kiểm tra tương thích. Xem [quy trình build, staging, chuyển production và
+rollback](../DOCKER_MIGRATION.md).
 
-```bash
-cd /volume1/web/dvgt_qaromi2
-mysql -u root -p qaromi_system < sql/mysql/002_phase3_operations.sql
+Compose đặt `UPLOAD_DIR=/app/storage/ticket-attachments` trong container và
+gắn thư mục host `storage/ticket-attachments` vào đó. Nếu bản cũ từng dùng
+`UPLOAD_DIR` khác, phải kiểm tra và chuyển toàn bộ file thật trước khi đổi
+mount. `EXPO_ACCESS_TOKEN` (nếu cần) tiếp tục đặt trong `backend/.env`.
 
-cd backend
-npm install
-npm run build
-npm test
-
-cd ../frontend
-npm install
-npm run build
-
-cd ..
-pm2 restart qaromi-api
-pm2 restart qaromi-web
-pm2 save
-```
-
-Thêm vào `backend/.env` nếu muốn đổi mặc định:
-
-```env
-UPLOAD_DIR=/volume1/web/dvgt_qaromi2/storage/ticket-attachments
-EXPO_ACCESS_TOKEN=
-```
-
-Tạo thư mục upload và cấp quyền ghi cho tài khoản chạy PM2. Khi backup phải sao lưu cả database **và** `storage/ticket-attachments`.
+Khi backup phải sao lưu cả database **và** thư mục upload. Không dùng PM2/Vite
+dev server cho production.
 
 ## Push notification
 

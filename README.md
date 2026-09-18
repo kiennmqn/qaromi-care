@@ -34,11 +34,14 @@ qaromi-care/
 │  ├─ sqlserver/002_phase3_operations.sql
 │  └─ phase2_employee_delivery.sql
 ├─ docs/                     Tài liệu database, tính năng và triển khai
-└─ ecosystem.config.cjs      Cấu hình PM2 tham khảo
+├─ compose.care.yaml         API + web production bằng Docker Compose
+├─ DOCKER_MIGRATION.md       Build, staging, deploy và rollback trên NAS
+└─ ecosystem.config.cjs      Cấu hình PM2 cũ, không dùng cho production
 ```
 
 ## Yêu cầu hệ thống
 
+- Production trên NAS: Docker Engine, Docker Compose plugin và MariaDB/MySQL.
 - Node.js 20 LTS hoặc 22 LTS.
 - npm 10+.
 - Nhánh `main`: MySQL 8+ hoặc MariaDB 10.5+.
@@ -46,7 +49,16 @@ qaromi-care/
 - Android: Expo/EAS account để tạo APK/AAB.
 - iOS: Apple Developer Program nếu build IPA/TestFlight/App Store.
 
-## Cài nhanh bản MySQL/MariaDB
+## Production trên NAS: Docker
+
+`care.qaromi.com` hiện chạy API và web bằng Docker Compose, không dùng PM2.
+Đọc [hướng dẫn Docker](DOCKER_MIGRATION.md) trước khi nâng cấp: tài liệu nêu
+cách tạo `.env`, giữ thư mục ảnh/chứng từ, thử bằng cổng và database riêng,
+kiểm tra login/upload rồi rollback bằng image tag cũ. Không chạy đồng thời
+PM2 và Docker trên cùng cổng. Source trong repo không chứa mật khẩu, database
+hay ảnh/chứng từ của production.
+
+## Phát triển cục bộ với MySQL/MariaDB
 
 ```bash
 git clone <repository-url>

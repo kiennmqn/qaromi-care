@@ -4,9 +4,10 @@
 
 1. Git repository/source đã tag phiên bản.
 2. Database dump.
-3. Thư mục upload nếu bổ sung file người dùng trong tương lai.
+3. Thư mục upload `storage/ticket-attachments` (bắt buộc: đã có ảnh/chứng từ).
 4. `.env` lưu riêng có mã hóa.
-5. Token/certificate/PM2 hoặc cấu hình reverse proxy lưu trong kho bí mật, không commit.
+5. Token/certificate, file `.env`, cấu hình Docker Compose và Cloudflare Tunnel
+   lưu trong kho backup phù hợp; không commit secret.
 
 ## MySQL/MariaDB
 
@@ -35,8 +36,9 @@ WITH INIT, COMPRESSION, CHECKSUM;
 ## Chuyển host
 
 - Restore thử trước và chạy smoke test.
+- Kiểm tra bind mount upload và `UPLOAD_DIR` trong container sau khi restore;
+  không chỉ kiểm tra database.
 - Tạm dừng ghi dữ liệu khi dump lần cuối.
 - Chuyển Cloudflare Tunnel/DNS sang host mới nhưng giữ `care.qaromi.com`.
 - Vì domain API không đổi, app mobile không cần build lại.
 - Giữ máy chủ cũ ở trạng thái chỉ đọc/dự phòng 7–14 ngày.
-

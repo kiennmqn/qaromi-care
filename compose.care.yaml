@@ -5,25 +5,30 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    image: qaromi-care-api:2026-09-18
+    image: qaromi-care-api:${CARE_IMAGE_TAG:-local}
     env_file:
-      - ./backend/.env
+      - ${CARE_BACKEND_ENV_FILE:-./backend/.env}
     environment:
       NODE_ENV: production
       API_HOST: 0.0.0.0
-      API_PORT: 13000
-      FRONTEND_ORIGIN: https://care.qaromi.com
-      COOKIE_SECURE: "true"
+      API_PORT: ${CARE_API_PORT:-13000}
+      UPLOAD_DIR: /app/storage/ticket-attachments
+      FRONTEND_ORIGIN: ${CARE_PUBLIC_ORIGIN:-https://care.qaromi.com}
+      COOKIE_SECURE: "${CARE_COOKIE_SECURE:-true}"
     network_mode: host
     volumes:
-      - /volume1/web/dvgt_qaromi2/storage/ticket-attachments:/volume1/web/dvgt_qaromi2/storage/ticket-attachments
+      - type: bind
+        source: ${CARE_UPLOAD_HOST_DIR:-./storage/ticket-attachments}
+        target: /app/storage/ticket-attachments
+        bind:
+          create_host_path: false
     restart: unless-stopped
     healthcheck:
       test:
         - CMD
         - node
         - -e
-        - "require('http').get('http://127.0.0.1:13000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+        - "require('http').get('http://127.0.0.1:'+process.env.API_PORT+'/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
       interval: 15s
       timeout: 5s
       retries: 5
@@ -33,7 +38,10 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    image: qaromi-care-web:2026-09-18
+    image: qaromi-care-web:${CARE_IMAGE_TAG:-local}
+    environment:
+      CARE_API_PORT: ${CARE_API_PORT:-13000}
+      NGINX_ENVSUBST_FILTER: ^CARE_API_PORT$
     depends_on:
       api:
         condition: service_healthy
